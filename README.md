@@ -2,9 +2,9 @@
 
 This repository holds the analysis and plotting code for the MYT1L sort-seq lentiMPRA manuscript. It covers everything from barcode count tables to the manuscript figures.
 
-**Code only.** No sequencing data, count tables or intermediate results are included. The only data files are small library annotation tables: element ID lists and element → gene-name labels (see `update_naming/`).
+**Code only.** No sequencing data, count tables or intermediate results are included. The only data files are small reference files: element ID lists, element → gene-name labels (see `update_naming/`), three motif PWMs, and the designed element sequences used as the PacBio alignment reference (`pacbio/recount2/Lib2_refseqs.txt`).
 
-Barcode counting is done upstream by a separate counter, which has its own repository. This pipeline starts from its per-sample count files.
+Barcode counting is done by a separate counter, which has its own repository. The barcode → element reference it counts against is built by the PacBio pipeline in `pacbio/`; the analysis pipeline here starts from the counter's per-sample count files.
 
 > **Status (initial commit).** The scripts are committed exactly as they were run to produce the manuscript figures. Several still contain absolute Windows paths to the original analysis machine, and must be edited before running elsewhere. See `TODO_cleanup.md` for the planned cleanup.
 
@@ -14,6 +14,13 @@ Barcode counting is done upstream by a separate counter, which has its own repos
 
 ```
 myt1l-lentiMPRA-analysis/
+├── library_design/              MPRA library design (element selection, motif ablations, oligos)
+├── pacbio/                      PacBio barcode ↔ element pairing → counting reference
+│   └── recount2/                barcode calling, sibling genotyping, final barcode map
+├── cutnrun_for_manuscript/      Fig 1 F–L: published MYT1L binding vs expression, and the Fig 1 builder
+│   ├── Mall/                    in vitro (Mall et al. 2017)
+│   └── combined_panels/         make_figure1.py
+├── CUTNRUN/halfsite_analysis/   Fig 1 A–E: MYT1L motif enrichment at in vivo CUT&RUN peaks
 ├── preprocessing_workflow/      counts → normalized element expression (all downstream inputs)
 ├── BC_recount2_data/            manuscript analyses and figures (recount2 barcode data)
 │   ├── WT/, G527R/              per-genotype RFP → bin step modules
@@ -47,6 +54,42 @@ Several scripts print Unicode characters. Running them with output redirected on
 ## Run order
 
 Most scripts are organized as Spyder `#%%` cells. Each script's docstring describes its inputs and outputs.
+
+### 0a. Library design: `library_design/myt1l_promoter_lib_design_rnd3.py`
+
+Selects MYT1L-bound promoter elements from the published in vivo data (see *Published data* below), builds the motif-ablation variants and controls, and writes the oligo order. Its input tables and FASTA files (in the original `library_design` folder) are not included.
+
+### 0b. Barcode ↔ element pairing: `pacbio/`
+
+Steps 1–3 and 5 ran on a Linux cluster (SLURM; `findBC_streaming.py` needs the Linux-only `resource` module). Build the Cython helper first: `python setup_BCseq.py build_ext --inplace`.
+
+| Step | Script | Output |
+|---|---|---|
+| 1 | `pacbio/align_v3.sh` | dorado alignment of the PacBio HiFi reads to `Lib2_refseqs.txt` (fasta), filtered BAM |
+| 2 | `recount2/Pair_BC.sh` → `findBC_streaming.py` | per-barcode element calls (`summary_filtered_noLengthFilter*.txt`) |
+| 3 | `recount2/Genotype_siblings.sh` → `genotype_siblings.py` | per-read check of the base substitutions that distinguish sibling elements (`sibgeno_*`) |
+| 4 | `recount2/build_corrected_map.py` | corrected barcode map (`BC_ID_corrected.txt`) |
+| 5 | `recount2/make_final_map.py` | final barcode map (`BC_ID_final.txt`) |
+| 6 | `pacbio/analysis_modified_v3.py`, cells through the `Lib2_BC_refseqs_final.txt` write | **counting reference** for the MPRA sequencing (`Lib2_BC_refseqs_final.txt`) |
+| 7 | `recount2/analysis_modified_newest.py` | barcodes per element heatmap (`BC_heatmap.pdf`) |
+
+`Lib2_refseqs.txt` is the PacBio alignment reference (designed element sequences); `Lib2_BC_refseqs_final.txt` is the reference the MPRA reads are counted against.
+
+### 0c. Figure 1: `CUTNRUN/halfsite_analysis/` and `cutnrun_for_manuscript/`
+
+- **Panels A–E** (`CUTNRUN/halfsite_analysis/`): see its README. `halfsite_analysis.py` and `motif_position_and_subsets.py` write `results_600bp/`; `make_combined_row.py` draws the panels.
+- **Panels F–L** (`cutnrun_for_manuscript/`):
+  - in vitro: `Mall/mod_mall_data_w_shrna.py` → `Mall/MallData_analysis_fixed_v3_boxStats.py`;
+  - in vivo: `mod_Jiayang_data_affinity_and_elf1_sp1_e14.py` / `_adult_pfc.py` → `myt1l_cr_rnaseq_posthoc_v3.py`. Their output `mod_bed_df_perc_logFC.csv` was renamed to `mod_bed_df_logFC_e14.csv` / `mod_bed_df_logFC_adult_pfc.csv`.
+  - The promoter FASTA inputs (`mod_bed_shrna.fa`, `e14_mod_bed.fa`, `adult_pfc_bed_df.fa`) were extracted from mm10 outside these scripts (presumably `bedtools getfasta`); no script here writes them.
+- **Assembly:** `cutnrun_for_manuscript/combined_panels/make_figure1.py`. It runs fixed line ranges of the two F–L analysis scripts (`MALL_PREP` / `RNA_PREP` in `make_panels_F_L.py`), so editing those scripts requires updating the ranges.
+
+#### Published data
+
+| Data | Source |
+|---|---|
+| In vivo MYT1L CUT&RUN and RNA-seq (mouse cortex) | Chen et al., *Neuron* 2021, doi:[10.1016/j.neuron.2021.09.009](https://doi.org/10.1016/j.neuron.2021.09.009) |
+| In vitro MYT1L ChIP-seq, overexpression and shRNA RNA-seq | Mall et al., *Nature* 2017, doi:[10.1038/nature21722](https://doi.org/10.1038/nature21722) |
 
 ### 1. Preprocessing: `preprocessing_workflow/completeWorkflow_v9_noStrand.py`
 

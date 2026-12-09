@@ -91,8 +91,22 @@ Some inputs used by the figure scripts are currently written by no code at all.
 - [ ] **Optionally group the folders by analysis:** `preprocessing/`, `hill_fitting/`, `rfp_step/`, `volcano/`, `shared/`.
 - [ ] **Add a figure → script table to the README,** with the manuscript figure numbers (Fig 3/4 volcano, Fig 5 step panels, Fig S11, etc.).
 
-## 8. Scope decisions (not yet in the repo)
+## 8. Scope decisions
 
-- [ ] **Barcode–element pairing (`all_posthoc_and_plotting/pacbio/`).** This is upstream of the counter. Include it here, or reference it in the README?
-- [ ] **CUT&RUN analyses** (`CUTNRUN/`, `cutnrun_for_manuscript/`, Fig 1). Same repo or a separate one?
+- [x] **Barcode–element pairing**: added as `pacbio/` (recount2 chain, from `Desktop/PacBio_Lib2`).
+- [x] **CUT&RUN / Fig 1**: added as `cutnrun_for_manuscript/` and `CUTNRUN/halfsite_analysis/` (folder names mirrored so Fig 1 still runs).
+- [x] **Library design**: added `library_design/myt1l_promoter_lib_design_rnd3.py`.
 - [ ] **Manuscript document builders** (`RFP_step_analysis/manuscript/*.py`, which build docx legends). Probably leave them out.
+
+## 9. Figure 1, PacBio and library-design code (added after the initial commit)
+
+- [ ] **Personal paths.** Commented-out `C:/Users/cflor/...` lines in `MallData_analysis_fixed_v3_boxStats.py:5,52`, `myt1l_cr_rnaseq_posthoc_v3.py:84-85`, `myt1l_promoter_lib_design_rnd3.py:632-664`, `pacbio/analysis_modified_v3.py:98,105`, `recount2/analysis_modified_newest.py:98,103`. Cluster paths (`/ref/jdlab/...`, spack, `ont` conda env) in `pacbio/align_v3.sh`.
+- [ ] **Hard-coded `DATA_DIR` / `os.chdir`** in the two F–L scripts, the PacBio analysis scripts and the design script (section 1).
+- [ ] **Line-number coupling.** `make_panels_F_L.py` executes line ranges (`MALL_PREP`, `RNA_PREP`) of the two F–L scripts. Replace with functions before editing either script, or Fig 1 breaks silently.
+- [ ] **Hand rename.** The Chen `mod_Jiayang_*` scripts both write `mod_bed_df_perc_logFC.csv`; make them write `mod_bed_df_logFC_e14.csv` / `_adult_pfc.csv` directly.
+- [ ] **FASTA provenance.** Add the command that made `mod_bed_shrna.fa`, `e14_mod_bed.fa`, `adult_pfc_bed_df.fa` (bed writes in the Chen scripts are commented out).
+- [ ] **Two near-identical PacBio scripts.** `pacbio/analysis_modified_v3.py` (counting reference, step 6) and `recount2/analysis_modified_newest.py` (heatmap, step 7) differ in ~25 lines. Split into a short reference-builder and a heatmap script.
+- [ ] **`analysis_modified_v3.py` inputs.** After the reference cells it reads `counts_noLengthFilter.txt` and `Lib2_refseqs_v2.txt`, which are not in `recount2/`; only the cells through the `Lib2_BC_refseqs_final.txt` write run there.
+- [ ] **Heatmap label.** `analysis_modified_newest.py` uses `np.log1p` but labels the colorbar/titles "log10 scale". Check `BC_heatmap.pdf` if it is in the manuscript.
+- [ ] **Old `findBC` usage line.** `recount2/Pair_BC.sh` comment still names `findBC_modified.py`; the command runs `findBC_streaming.py`.
+- [ ] **Design-script inputs.** Document which `library_design/` input tables the design script needs (its imports are already in `environment.yml`).

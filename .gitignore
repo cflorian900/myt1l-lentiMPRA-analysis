@@ -47,6 +47,12 @@ build/
 !BC_recount2_data/openChrom_v3.txt
 !BC_recount2_data/dose_response/unperturbed_noMotif.txt
 !BC_recount2_data/dose_response/openChrom_v3.txt
+!cutnrun_for_manuscript/myt1l_motif.txt
+!cutnrun_for_manuscript/ets_motif.txt
+!cutnrun_for_manuscript/sp1_motif.txt
+!cutnrun_for_manuscript/Mall/myt1l_motif.txt
+!pacbio/unperturbed.txt
+!pacbio/recount2/Lib2_refseqs.txt
 
 # ---- Editor / OS ----
 .spyproject/
