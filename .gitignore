@@ -1,0 +1,55 @@
+# ---- Python build products ----
+__pycache__/
+*.pyc
+*.pyd
+*.so
+build/
+# Cython-generated C source (rebuild from the .pyx)
+*.c
+
+# ---- Data and results: never commit ----
+*.csv
+*.tsv
+*.txt
+*.xls
+*.xlsx
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.bed
+*.narrowPeak
+*.fa
+*.fasta
+*.fai
+*.gtf
+*.gff
+*.gz
+*.bam
+*.fastq
+
+# ---- Figures and documents ----
+*.png
+*.pdf
+*.svg
+*.docx
+*.pptx
+
+# ---- The small reference tables that ARE part of the repo ----
+!update_naming/unperturbed_with_motif_gene_names.csv
+!update_naming/openChrom_labels.csv
+!update_naming/boundNoMotif_labels.csv
+!update_naming/unperturbed_with_motif.txt
+!update_naming/unperturbed_noMotif.txt
+!update_naming/openChrom_v3.txt
+!BC_recount2_data/unperturbed_with_motif.txt
+!BC_recount2_data/unperturbed_noMotif.txt
+!BC_recount2_data/openChrom_v3.txt
+!BC_recount2_data/dose_response/unperturbed_noMotif.txt
+!BC_recount2_data/dose_response/openChrom_v3.txt
+
+# ---- Editor / OS ----
+.spyproject/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
